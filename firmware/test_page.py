@@ -73,3 +73,16 @@ const sample=imagePlan({width:1,height:1},eco);
 check(sample.ink===17&&sample.actions.every(a=>!a.mod),'ink cap');
 """)
 print('Synthetic image, plain wheel and ink budget passed')
+context.eval("""
+const rich={...eco,stack:true,vertical:true,horizontal:true,shift:true,budget:0};
+const dark=()=>imagePlan({width:1,height:1},rich).marks;
+const layers=dark(),sites=new Map();
+check(JSON.stringify(layers)===JSON.stringify(dark()),'stable redraw');
+for(const {x,y,c} of layers){
+ const pos=x+','+y,slot=sites.get(pos)||[];
+ check(slot.length<2&&!slot.includes(c),'distinct complementary layers');
+ slot.push(c);sites.set(pos,slot)
+}
+check(layers.length>sites.size && new Set(layers.map(m=>m.c)).size>5,'shadow texture');
+""")
+print('Repeatable texture and complementary overstrikes passed')

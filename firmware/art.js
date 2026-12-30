@@ -56,11 +56,11 @@ function wheel(o){
   const density=mask.reduce((a,b)=>a+b,0)/area;
   if(!density)continue;
   darkest=Math.max(darkest,density);
-  stamps.push({c,mask,density,mod:k.mod})
+  stamps.push({id:stamps.length+1,c,mask,density,mod:k.mod})
  }
  if(!darkest)throw Error('No printable font available');
  for(const g of stamps){
-  for(let j=0;j<area;j++)g.mask[j]=(.78*g.density+.22*g.mask[j])/darkest;
+  for(let j=0;j<area;j++)g.mask[j]=(.55*g.density+.45*g.mask[j])/darkest;
   g.density/=darkest;
   g.norm=g.mask.reduce((s,v)=>s+v*v,0);
  }
@@ -80,6 +80,12 @@ function imagePlan(input,o){
  for(let i=0;i<tone.length;i++){
   const j=i*4;
   tone[i]=1-(.2126*data[j]+.7152*data[j+1]+.0722*data[j+2])/255
+ }
+ // Stable noise breaks ties without making redraws change the print.
+ function noise(n){
+  n=Math.imul(n^(n>>>16),0x7feb352d);
+  n=Math.imul(n^(n>>>15),0x846ca68b);
+  return ((n^(n>>>16))>>>0)/4294967296
  }
  let demand=0;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
@@ -104,17 +110,29 @@ function imagePlan(input,o){
   for(let x=0;x<=2*w-2;x+=o.horizontal?1:2)
    sites.push({x,y,start:y*(SY/2)*width+x*(SX/2)});
  // Revisit the residual after each pass. Adjacent half-steps compete for the same ink.
+ // Account for repeated shapes within two columns and one line.
+ const stride=2*w,neighbors=new Float32Array(stamps.length+1);
+ const grid=Array.from({length:stride*2*h},()=>[]);
+ function nearby(x,y){
+  neighbors.fill(0);
+  for(let dy=-2;dy<=2;dy++)for(let dx=-4;dx<=4;dx++){
+   if(x+dx<0||x+dx>=stride||y+dy<0||y+dy>=2*h)continue;
+   const weight=1/(1+.25*dx*dx+dy*dy);
+   for(const g of grid[(y+dy)*stride+x+dx])neighbors[g.id]+=weight
+  }
+ }
  const passes=o.stack?2:1;
  for(let pass=0;pass<passes;pass++){
   const picks=[];
   for(const site of sites){
    const {x,y,start}=site;
+   if(grid[y*stride+x].length>=2)continue;
    let avg=0,edge=0;
    for(let j=0;j<area;j++){
     const v=residual[start+addresses[j]];avg+=v;edge+=v*v
    }
    avg/=area;
-   if(avg>.002||edge>.15)picks.push({site,score:avg*(.80+.4*((start*7919)%991)/991)+.38*Math.sqrt(Math.max(0,edge/area-avg*avg))})
+   if(avg>.002||edge>.15)picks.push({site,score:avg*(.64+.72*noise(start+pass*width))+.38*Math.sqrt(Math.max(0,edge/area-avg*avg))})
   }
   picks.sort((a,b)=>b.score-a.score||((a.site.start*7919)%997)-((b.site.start*7919)%997));
   for(const {site} of picks){
@@ -128,22 +146,47 @@ function imagePlan(input,o){
    }
    if(invalid)continue;
    mean/=area;
-   const allowLift=o.lift&&!overlap&&!(x%2||y%2);
+   const allowLift=mean<.18&&o.lift&&!overlap&&!(x%2||y%2);
+   nearby(x,y);
    let best=null,gain=.06,scale=1;
    for(const g of stamps){
     let dot=0;
     for(let j=0;j<area;j++)dot+=sample[j]*g.mask[j];
     // Include low-frequency tone loss so dark areas get enough ink.
     const cross=dot+area*mean*g.density, norm=g.norm+area*g.density*g.density;
-    const score=2*cross-norm-(g.mod ? .18 : 0)-.95;
+    // Reserve some darkness for complementary shapes at adjacent sites.
+    const excess=o.stack?Math.max(0,mean-.84):0;
+    const score=2*cross-norm-4*area*excess*g.density-12*neighbors[g.id]*g.density-(g.mod ? .18 : 0)-.95;
     if(score>gain){gain=score;best=g;scale=1}
     if(allowLift&&!g.mod){
-     const lifted=o.shade*(2*cross-o.shade*norm)-.006;
+     const lifted=o.shade*(2*cross-o.shade*norm)-.006-.28*neighbors[g.id];
      if(lifted>gain){gain=lifted;best=g;scale=o.shade}
     }
    }
    if(!best)continue;
+   // In deep shadow, try a complementary overstrike before moving on.
+   // Compare the combined footprint with this patch, including both baselines.
+   if(o.stack&&!overlap&&mean>1.35&&noise(start+17)<.42){
+    let partner=null,benefit=0;
+    for(const g of stamps){
+     if(g===best)continue;
+     let dot=0;
+     for(let j=0;j<area;j++)dot+=(sample[j]-best.mask[j])*g.mask[j];
+     const value=2*(dot+area*(mean-best.density)*g.density)-g.norm-area*g.density*g.density
+       -neighbors[g.id]*8*g.density;
+     if(value>benefit){partner=g;benefit=value}
+    }
+    if(partner){
+     grid[y*stride+x].push(partner);
+     marks.push({x,y,c:partner.c,lift:false,gain:benefit});
+     for(let j=0;j<area;j++){
+      const i=start+addresses[j];
+      residual[i]-=partner.mask[j];used[i]++
+     }
+    }
+   }
    const lift=scale!==1;
+   grid[y*stride+x].push(best);
    marks.push({x,y,c:best.c,lift,gain});
    for(let j=0;j<area;j++){
     const i=start+addresses[j];
@@ -151,6 +194,47 @@ function imagePlan(input,o){
     if(lift)sealed[i]=1
    }
   }
+ }
+ // Refit each layer against the ink already laid down by every other layer.
+ // This lets two different letters share a contour without doubling the same stroke.
+ // Prefer a stroke parallel to a visible boundary. Sample the source rather
+ // than the residual so earlier glyphs cannot create spurious contours.
+ function edgeBonus(start){
+  let dx=0,dy=0;
+  for(let j=0;j<area;j++){
+   const v=tone[start+addresses[j]];
+   dx+=v*((j%SX)-1.5);dy+=v*((j>>2)-3.5)/4
+  }
+  const strength=Math.min(1,Math.hypot(dx,dy)/5);
+  const chars=Math.abs(dx)>2*Math.abs(dy)?'il1It()':
+   Math.abs(dy)>2*Math.abs(dx)?'-=_':dx*dy>0?'/7Zz':'VvNx';
+  return {chars,strength}
+ }
+ const byChar=new Map(stamps.map(g=>[g.c,g]));
+ for(let n=marks.length-1;n>=0;n--){
+  const m=marks[n],{x,y}=m;
+  if(m.lift)continue;
+  const start=y*(SY/2)*width+x*(SX/2),slot=grid[y*stride+x];
+  const old=byChar.get(m.c);
+  slot.splice(slot.indexOf(old),1);
+  nearby(x,y);
+  let mean=0;
+  for(let j=0;j<area;j++){
+   sample[j]=residual[start+addresses[j]]+old.mask[j];
+   mean+=sample[j]
+  }
+  const edge=edgeBonus(start);
+  let best=old,high=-Infinity;
+  for(const g of stamps){
+   if(slot.includes(g))continue;
+   let dot=0;
+   for(let j=0;j<area;j++)dot+=sample[j]*g.mask[j];
+   const fit=2*(dot+mean*g.density)-g.norm-area*g.density*g.density;
+   const score=fit+(edge.chars.includes(g.c)?edge.strength*4:0)-(.65+g.density*12)*neighbors[g.id]+noise(start*97+g.id)*1.3;
+   if(score>high){high=score;best=g}
+  }
+  m.c=best.c;slot.push(best);
+  for(let j=0;j<area;j++)residual[start+addresses[j]]+=old.mask[j]-best.mask[j]
  }
  if(o.budget&&marks.length>o.budget){
   // Distribute the remaining budget spatially with a deterministic weighted screen.

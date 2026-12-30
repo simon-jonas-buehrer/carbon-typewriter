@@ -9,6 +9,8 @@
 3. **Ink strikes** limits printed marks. The key limit also counts movement, modifiers and correction. Zero removes a limit. Detailed pages can take hours.
 4. Tap the proof to zoom. **Save PNG** saves the preview. **A4 proof** opens the browser print dialog for saving a PDF at 100% on A4. **Save plan** exports coordinates and actions for inspection. The font and remaining ink are simulations.
 
+Studio compares the shape of each character with the image. It follows edges with angled or upright strokes, tries pairs of different characters in shadows and adjusts each layer for the surrounding ink. Identical settings give a stable pattern on the same device. Browser fonts can differ.
+
 ## Paper tests
 
 Use scrap paper and the original keys first. Test each motion individually at the planned pitch. Enable only the corresponding flag in Local.h after a pass, then [reflash and test](06-service.md) a tiny pattern. The [AX-15 manual](https://manualsplanet.com/manualPdf/brother-ax-15.pdf) describes the motions on pages 12, 13 and 18. Verify the legends on your keyboard.
