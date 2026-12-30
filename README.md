@@ -1,5 +1,7 @@
 # Carbon · Brother AX-15
 
+[Open Carbon Studio](https://simon-jonas-buehrer.github.io/carbon-typewriter/) · Preview text, photos and PDF pages in your browser. Printing requires the local board.
+
 A single internal board for the Brother AX-15. Carbon connects in parallel with the original keyboard, reads all 17 lines and sends key events to a phone or computer over local Wi-Fi. The keyboard ribbons stay in place. A removable harness lets you unplug Carbon without undoing the solder joints.
 
 **Current build · C7 RC2.** Five populated boards ordered. The supplied firmware learns keys and hosts Carbon Studio. Print previews work without hardware. Driving keys requires a separately commissioned build. Wireless printing, live scan compatibility, internal power and closed-case fit still need bench tests. Leave the switch on **SAFE**.
