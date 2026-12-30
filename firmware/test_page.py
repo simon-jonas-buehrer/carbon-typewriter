@@ -6,40 +6,24 @@ context=quickjs.Context()
 context.eval("""
 const location={protocol:'file:'},store={};
 const el=()=>({value:'',style:{},append(){},classList:{add(){},remove(){},toggle(){}}});
-const document={addEventListener(){},getElementById(id){return store[id]??=el()},createElement:el};
+function clearTimeout(){};const document={querySelectorAll(){return []},addEventListener(){},getElementById(id){return store[id]??=el()},createElement:el};
 function setTimeout(){}
 """.replace("return store[id]??=el()", "return store[id]||(store[id]=el())"))
 context.eval(page.split('<script>')[1].split('</script>')[0])
 assert context.eval("caps.length===61 && keys[59]==='Space' && rows[1].slice(2,8).join('')==='qwertz'")
 context.eval("""
 s.cells=keys.map((_,i)=>i);
-for (const k of ['a','x','Space','ü','Return','z','Correction']) eventKey([keys.indexOf(k),k==='a',0]);
-""")
-assert context.eval("$('paper').value")=='Ax ü\n'
-context.eval("eventKey([keys.indexOf('x'),0,1]);eventKey([71,0,0])")
-assert context.eval("$('paper').value.endsWith('[Code §][P8.8 × P9.9]')")
-print("61 physical keys, QWERTZ, Shift, umlaut, Return, correction, Code and unknown contact passed")
-context.eval("""
 function check(ok,n){if(!ok)throw Error(n)}
 for(const key of keys)check(stroke(key).k===keys.indexOf(key),'key');
 check(glyph('A').mod===1 && glyph('A').k===keys.indexOf('a'),'Shift');
 check(glyph('[').mod===2 && glyph('[').k===keys.indexOf('w'),'Code');
 check(glyph('ü').mod===0 && glyph('ä').mod===0,'Swiss');
-check(planText('abcde\\r\\nf',3,2,2).body==='f','page');
-let rejects=false;try{glyph('☀')}catch(e){rejects=true}check(rejects,'unsupported');
-let pixels=Array(100).fill([0,0,0,255]).flat();
-const opts={gain:1,budget:17,lift:false,shade:.15,dither:true};
-let eco=planImage(pixels,10,10,opts);check(eco.ink===17,'cap');
-let faint=planImage([241,241,241,255],1,1,{...opts,lift:true});
-check(faint.lifts===1&&faint.actions.length===5&&faint.actions[2].mod===2,'lift');
-check(planImage([255,255,255,255],1,1,opts).actions.length===0,'paper');
 check(!canRun(),'offline');
 check(!!blocked(glyph('A'),s),'no shift branch');
 check(!blocked(glyph('A'),{...s,shiftBranch:true}),'verified shift');
 """)
-print("Text pages, all keys, Shift, Code, ribbon budget, tape sequence and blank paper passed")
+print("Key mapping and branch checks passed")
 context.eval("""
-check($('events').value.includes('P8.8 × P9.9'),'key log');
 Object.assign(s,{enabled:1,armed:1,safe:0,positive:0,ready:1,rev:5});
 online=true;seq=1;
 const confirm=()=>true;
@@ -54,18 +38,38 @@ async function fetch(url,{body}){
 }
 """)
 for mode,expected in [('normal',3),('typing',1),('offline',1)]:
-    context.eval(f"calls=0;mode='{mode}';runActions(planText('abc',10,1,1).actions,{{hold:85,gap:320}})")
+    context.eval(f"calls=0;mode='{mode}';runActions(['a','b','c'].map(glyph),{{hold:85,gap:320}})")
     while context.execute_pending_job():
         pass
     assert context.eval('calls')==expected and context.eval('!busy'),mode
     assert context.eval("$('sent').textContent.startsWith('Finished')")==(mode=='normal')
-print('Key log, normal stream, human activity and network interruption passed')
+print('Normal stream, human activity and network interruption passed')
 context.eval("""
 s.shiftBranch=1;
-const limited=planText('A b',10,1,1);
+proof=()=>el();const limited=compileMarks([{x:0,y:0,c:'A'},{x:4,y:0,c:'b'}],3,1);
 showPlan(limited,{keylimit:3,page:1,hold:85,gap:320});
 check(!canPrint() && plan.missing[0].includes('Over key limit by 1'),'total cap');
 showPlan(limited,{keylimit:4,page:1,hold:85,gap:320});
 check(canPrint(),'exact cap');
 """)
 print('Total key budget includes movement and Shift')
+context.eval("""
+const p=compileMarks([{x:1,y:1,c:'a'},{x:0,y:0,c:'b',lift:true},{x:1,y:1,c:'c'},{x:0,y:2,c:'d'}],2,2);
+check(p.half===1&&p.lower===2&&p.overprints===1&&p.lifts===1,'counts');
+check(p.actions.map(a=>a.mod+keys[a.k]).join(',')===
+'0b,0Backspace,2Correction,0b,0Space,2Backspace,29,0a,0Backspace,29,0c,0Return,0d','movement');
+for(const k of ['Correction','Backspace','9'])check(blocked(stroke(k,2),{...s,codeBranch:true}),'gate');
+check(!compileMarks([],2,2).actions.length,'blank');
+""")
+print('Half steps, subscript, overstrike, manual correction and return passed')
+context.eval("""
+const fake={save(){},restore(){},translate(){},scale(){},measureText(){return {width:30}},
+ fillText(c){this.c=c},clearRect(){},drawImage(){},fillRect(){},
+ getImageData(x,y,w,h){return {data:new Uint8Array(w*h*4).fill(w===48?(this.c==="."?48:255):0)}}};
+makeCanvas=()=>({getContext(){return fake}});
+const eco={cols:10,height:5,pitch:12,gain:1,contrast:1,detail:0,budget:17};
+check(wheel(eco).every(g=>!g.mod),'plain wheel');
+const sample=imagePlan({width:1,height:1},eco);
+check(sample.ink===17&&sample.actions.every(a=>!a.mod),'ink cap');
+""")
+print('Synthetic image, plain wheel and ink budget passed')

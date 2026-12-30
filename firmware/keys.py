@@ -17,6 +17,6 @@ for key in ['Shift L','Shift R','Code','Lock','Space','Return','Backspace','Corr
 header+=['const char *const labels[NKEYS] = '+json.dumps(keys,ensure_ascii=False).replace('[','{').replace(']','}')+';']
 header+=['const char *const shifted[NKEYS] = {'+', '.join(json.dumps(shift.get(k,k.upper() if len(k)==1 else k),ensure_ascii=False) for k in keys)+'};']
 Path('Learn/Keys.h').write_text('\n'.join(header)+'\n')
-page=Path('page.html').read_text().replace('__STUDIO__',Path('studio.js').read_text()).replace('__ROWS__',json.dumps(rows,ensure_ascii=False)).replace('__SHIFT__',json.dumps(shift,ensure_ascii=False)).replace('__CODE__',json.dumps(code,ensure_ascii=False))
+page=Path('page.html').read_text().replace('__ART__',Path('art.js').read_text()).replace('__STUDIO__',Path('studio.js').read_text()).replace('__ROWS__',json.dumps(rows,ensure_ascii=False)).replace('__SHIFT__',json.dumps(shift,ensure_ascii=False)).replace('__CODE__',json.dumps(code,ensure_ascii=False))
 Path('Learn/Page.h').write_text('static const char page[] PROGMEM=R"AXHTML('+page+')AXHTML";\n')
 Path('Preview.html').write_text(page)

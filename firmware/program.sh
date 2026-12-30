@@ -4,7 +4,6 @@ cd "$(dirname "$0")"
 cli=${ARDUINO_CLI:-arduino-cli}
 board=esp32:esp32:esp32c3:CDCOnBoot=cdc,FlashSize=4M,FlashMode=dio,PartitionScheme=huge_app
 python3 keys.py
-python3 embed.py
 out=build/capture
 if [ -e Learn/Local.h ]; then out=build/commissioned; echo "Using local configuration" >&2; fi
 case "${1:-build}" in

@@ -13,8 +13,7 @@ for test in test test_stroke; do
 done
 mkdir "$d/Learn"
 cp Learn/Learn.ino Learn/Matrix.h Learn/CarbonWifi.h Learn/Stroke.h "$d/Learn/"
-cp test_page.py keys.py embed.py page.html studio.js program.sh "$d/"
-cp -R vendor "$d/"
+cp test_page.py keys.py art.js page.html studio.js program.sh "$d/"
 cd "$d"
 python3 keys.py
 uv run --python 3.12 --with quickjs python test_page.py
@@ -25,5 +24,7 @@ cat > Learn/Local.h <<'CONFIG'
 #define C7_SHIFT_BRANCH 1
 #define C7_CODE_BRANCH 1
 #define C7_LIFT_TESTED 1
+#define C7_HALF_TESTED 1
+#define C7_SUB_TESTED 1
 CONFIG
 sh program.sh build

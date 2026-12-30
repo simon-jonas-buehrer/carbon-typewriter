@@ -14,6 +14,8 @@ Stay on the default firmware for capture alone. For output, first verify the [el
 #define C7_SHIFT_BRANCH 0
 #define C7_CODE_BRANCH 0
 #define C7_LIFT_TESTED 0
+#define C7_HALF_TESTED 0
+#define C7_SUB_TESTED 0
 ```
 
 2. Repeat the [USB flash](05-commission.md) with Local.h present. Remove USB. Reconnect only with power isolated. Arrange a guarded, technician-supervised test with SAFE accessible. Never reach inside a running machine.
@@ -31,7 +33,7 @@ With power removed and the harness disconnected, read the two pairs in your expo
 | Shift L | J8 pin 10 | J8 pin 12 |
 | Code | J9 pin 10 | J9 pin 12 |
 
-Keep each original conductor continuous. Never join A to B. Insulate each splice, add strain relief and check continuity. Keep both pin 11 wires and J8 pin 9 isolated. Enable the corresponding branch flags one at a time, reflash and test one chord. Leave lift disabled until the [manual tape test](07-studio.md) passes.
+Keep each original conductor continuous. Never join A to B. Insulate each splice, add strain relief and check continuity. Keep both pin 11 wires and J8 pin 9 isolated. Enable the corresponding branch flags one at a time, reflash and test one chord. Leave each special motion disabled until its [paper test](07-studio.md) passes.
 
 ## Recovery
 

@@ -1,34 +1,26 @@
-[Build manual](../README.md) · 7 of 7 · [Wi-Fi setup](05-commission.md) · [Output checks](06-service.md)
+[Build manual](../README.md) · 7 of 7
 
-# Use Carbon Studio
+# Print an image
 
-[Try the public preview](https://simon-jonas-buehrer.github.io/carbon-typewriter/) in a modern browser. For capture or printing, open [your board](http://carbon-ax15.local) and select the original file there. Conversion runs in your browser. Studio sends key actions over local Wi-Fi.
+[Open Studio](https://simon-jonas-buehrer.github.io/carbon-typewriter/) to preview a PNG or JPEG under 30 MiB. Your browser processes the image locally. For machine control, open [the board](http://carbon-ax15.local/) after [commissioning](06-service.md) and select the same image there.
 
-## Capture typing
+1. Match the machine pitch, use single spacing and set columns and lines inside your measured margins. Leave room for a final advance. Turn Lock and automatic return off.
+2. Start with **Economy** for a 1,200-strike limit. **Fine detail** enables Shift, overlapping marks and half steps with no ink cap. Enable lift separately. Change contrast, detail and darkness while inspecting the face at full size.
+3. **Ink strikes** limits printed marks. The key limit also counts movement, modifiers and correction. Zero removes a limit. Detailed pages can take hours.
+4. Tap the proof to zoom. **Save PNG** saves the preview. **A4 proof** opens the browser print dialog for saving a PDF at 100% on A4. **Save plan** exports coordinates and actions for inspection. The font and remaining ink are simulations.
 
-Stay in **SAFE**. Keep the page open while typing. Compare **Detected keys** with the transcript and download both before reloading. **Use transcript** copies the text into the editor.
+## Paper tests
 
-Backspace and Correction remove the last character in the transcript. Paper motion, overstrikes, dead keys and rapid chords can differ. Only the last 128 events remain in board memory. A capture gap means some events may be missing.
+Use scrap paper and the original keys first. Test each motion individually at the planned pitch. Enable only the corresponding flag in Local.h after a pass, then [reflash and test](06-service.md) a tiny pattern. The [AX-15 manual](https://manualsplanet.com/manualPdf/brother-ax-15.pdf) describes the motions on pages 12, 13 and 18. Verify the legends on your keyboard.
 
-## Prepare a page
-
-| Input | Settings |
+| Flag | Expected result |
 |---|---|
-| Text or UTF-8 TXT | Match columns to the margins and lines to the sheet. Tabs become four spaces. Lines wrap at the column limit. Edit unsupported characters. |
-| JPEG, PNG or PDF | Choose a file under 30 MiB and select a page. PDF pages render as character art. Use TXT for readable small text. Match 10 or 12 pitch and six lines per inch. |
+| C7_HALF_TESTED | Space, then Code + Backspace moves to the halfway point. Two half backspaces equal one Backspace. |
+| C7_SUB_TESTED | Code + 9 lowers one character by 1/12 inch. The next character returns to the baseline with normal advance. |
+| C7_LIFT_TESTED | Type a letter, Backspace, Code + Correction, repeat the letter, then Space. Verify the carriage ends exactly one column past the original position. |
 
-Select **Preview page** after changes. **Save plan** exports the planned actions for inspection. Keep your source file.
+Lift uses correction tape on isolated plain marks. If the mark disappears completely or the carriage moves differently, leave lift off. Estimate the visible residue from the test strip. At 12 pitch, the smallest planned steps are 1/24 inch across and 1/12 inch down.
 
-- **Ink limit** caps image and PDF marks. Start with dithering on and reduce darkness to save ribbon.
-- **Key limit per page** blocks oversized jobs, including spaces, movement and modifiers. Zero disables either limit.
-- **Lift highlights** estimates the faint mark left by correction tape. Try `i → Backspace → Code + Correction → i → Space` by hand on scrap. Compare ten samples with an untouched i. Check that the next mark lands exactly one column ahead. Set the residual percentage from what remains. Keep lift disabled if inconsistent. Each highlight costs six closures and uses tape.
+## Run a small test
 
-## Print one sheet
-
-1. Use a [commissioned board](06-service.md). Load paper at the left margin, release Shift Lock, disable Auto Return and close the lid.
-2. Select **Print this page**. Keep one browser in the foreground with the screen awake. Wait eight seconds between jobs.
-3. **Stop** ends the stream. SAFE inhibits further output. Inspect the last mark before restarting. There is no automatic retry or sheet change.
-
-Avoid typing while printing. Carbon monitors the combined matrix during each stroke and stops on detected conflicts. A matching press can be invisible. The board cannot block manual keys or confirm a mark on paper.
-
-[Back to Carbon](../README.md)
+Start at the left margin with the lid closed. Select ARM, then **Print image**. Keep the page visible and the device awake. Watch the paper and keep SAFE accessible. A detected unexpected key or lost connection interrupts the stream. A simultaneous identical key can go undetected. Confirmations check electrical contacts only. After a stop, select SAFE and inspect the page before starting another job.

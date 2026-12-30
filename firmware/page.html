@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Carbon · AX-15</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2efe6;color:#202f2f;font:15px system-ui}main{max-width:1060px;margin:auto;padding:4vw 3vw}
+*{box-sizing:border-box}body{margin:0;background:#f2efe6;color:#202f2f;font:15px system-ui}main{max-width:1320px;margin:auto;padding:4vw 3vw}
 header,section,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{border-top:6px solid #173f40;padding:20px 0}h1,h2,p{margin:0}h1{font:700 clamp(30px,5vw,52px) Georgia;letter-spacing:-2px}h2{font:600 19px Georgia}
 small,output{font:12px monospace;color:#186557}section{padding:18px 0}#case{background:#183736;border-radius:13px;overflow:auto;padding:18px}
@@ -11,52 +11,74 @@ button:disabled{opacity:.45;cursor:default}.row button{padding:4px 2px;backgroun
 .row button.saved{background:#b7e3cd;box-shadow:0 3px #659c89}.row button.current{background:#ffc37c;box-shadow:0 3px #ca6a38}
 .row button.flash{background:white;outline:3px solid #ff8d53}.row span{font:10px monospace;color:#156556}.row b{font:600 15px monospace}
 .row:last-child{width:65%;margin:auto}#note{padding:15px 0;min-height:55px}
-textarea{width:100%;border:1px solid #aebbb3;border-radius:6px;background:#fffdf5;padding:16px;font:17px/1.6 monospace;resize:vertical;color:#142e2b}
 article{padding:16px 0;border-top:1px solid #c6c9bc}.bar{justify-content:flex-start;margin:12px 0}p{line-height:1.5}button.alt{color:#14473f;background:#dce4da}
 
 nav{display:flex;flex-wrap:wrap;gap:16px;padding:14px 0}nav a{color:#16675c;text-decoration:none;font-weight:650}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px}
+.workspace{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:24px}
 .sheet{padding:16px;background:#dce1d8;border-radius:8px;overflow:auto;min-height:230px}
-pre{font:12px/1.7 monospace;background:#fffefa;min-height:310px;min-width:100%;width:max-content;box-sizing:border-box;padding:18px;margin:0}
+#printview{display:grid;place-items:center;min-height:320px;color:#435c57;text-align:center}
+#printview canvas{display:block;width:100%;height:auto;box-shadow:0 5px 15px #102c2820;cursor:zoom-in}
+#printview.full canvas{width:auto;cursor:zoom-out}
+#printview.full{display:block}
+.sheet{max-height:80vh}
+.workspace>div:last-child{position:sticky;top:12px;align-self:start}
+@media(max-width:750px){.workspace>div:last-child{position:static}}
+input[type=checkbox]{accent-color:#11695e}
 .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));align-items:end;gap:9px}
 input:not([type=checkbox]),select{font:inherit;display:block;border:1px solid #aebbb3;border-radius:5px;padding:8px;background:#fffefa;max-width:100%;margin:6px 0;color:#173f40}
 input:not([type=checkbox]){width:100%;box-sizing:border-box}
 label,details p,#stats{font-size:13px}details{padding:12px 0}summary{cursor:pointer;font-weight:650;margin-bottom:10px}
 #stop{background:#992e21}#stats{margin:10px 0}#sent{overflow-wrap:anywhere}
 @media(max-width:750px){.workspace{grid-template-columns:minmax(0,1fr)}input:not([type=checkbox]),select{font-size:16px}}
+#a4sheet{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body:has(#a4sheet){margin:0;padding:0;background:white}
+ body:has(#a4sheet)>*:not(#a4sheet){display:none!important}
+ #a4sheet{display:block;position:absolute;left:50%;top:148.5mm;transform:translate(-50%,-50%);max-width:none}
+}
 </style><main>
 <header><div><small>AX-15　 /　 C7　 /　 CH</small><h1>Carbon<span style="color:#c85929">.</span></h1></div><output id=status>Connecting…</output></header>
-<nav><a href="#studio">Print studio</a><a href="#live">Live transcript</a><a href="#learn">Map keys</a><a href="#network">Wi-Fi</a></nav>
+<nav><a href="#studio">Image studio</a><a href="#learn">Map keys</a><a href="#network">Wi-Fi</a></nav>
 <article id=studio>
-<section><h2>Print studio</h2><small id=mode>Read only</small></section>
+<section><h2>Image studio</h2><small id=mode>Read only</small></section>
 <div class=workspace>
 <div>
-<label>Open a photo, PDF or text file<input id=file type=file accept="image/*,.pdf,.txt,application/pdf,text/plain"></label>
-<textarea id=draft rows=5 placeholder="Type here, or select a file above. Editing replaces the file."></textarea>
-<div class=bar><button class=alt id=frompaper>Use transcript</button><button id=preview>Preview page</button></div>
+<label>Choose a photograph or illustration<input id=file type=file accept="image/*"></label>
+<div class=bar><button id=preview>Render image</button><button id=eco class=alt>Economy</button><button id=fine class=alt>Fine detail</button></div>
 <div class=options>
 <label>Columns<input type=number id=columns min=8 max=120 value=91></label>
 <label>Lines<input type=number id=lines min=1 max=90 value=65></label>
-<label>Page<input type=number id=sheet min=1 max=9999 value=1></label>
-<label>Key limit per page (0 = off)<input type=number id=keylimit min=0 max=50000 value=0></label>
 <label>Pitch<select id=pitch><option>12</option><option>10</option></select></label>
 </div>
-<details open><summary>Picture &amp; PDF · ribbon use</summary>
+<details open><summary>Light and detail</summary>
 <div class=options>
-<label>Ink limit (0 = off)<input type=number min=0 max=10800 id=budget value=1200></label>
-<label>Darkness %<input type=number id=darkness min=20 max=200 value=100></label>
-<label><input id=dither type=checkbox checked> Dither</label>
+<label>Ink %<input type=number id=darkness min=20 max=240 value=115></label>
+<label>Contrast %<input type=number id=contrast min=30 max=240 value=115></label>
+<label>Edges %<input type=number id=detail min=0 max=300 value=95></label>
+</div>
+<p>Match the pitch and use single line spacing. Tap the paper to inspect individual strikes.</p></details>
+<details open><summary>Wheel and movement</summary>
+<div class=options>
+<label><input id=shift type=checkbox checked> Shift glyphs</label>
+<label><input id=stack type=checkbox checked> Overstrike</label>
+<label><input id=horizontal type=checkbox checked> Half columns</label>
+<label><input id=vertical type=checkbox checked> Half lines</label>
 <label><input id=lift type=checkbox> Lift highlights</label>
 <label>Residual ink %<input type=number id=residue min=5 max=80 value=15></label>
-</div>
-<p>Lift uses correction tape and extra key presses. The preview estimates the remaining mark. Test on scrap before enabling it.</p></details>
+</div><p>Lift consumes correction tape. Verify each movement on scrap before printing. The proof estimates the font and ink density.</p></details>
+<details open><summary>Limits · zero means unlimited</summary>
+<div class=options>
+<label>Ink strikes<input type=number min=0 max=86400 id=budget value=0></label>
+<label>Key closures<input type=number id=keylimit min=0 max=500000 value=0></label>
+</div></details>
 <details><summary>Machine timing &amp; single keys</summary>
 <div class=options><label>Hold ms<input type=number id=hold value=85></label><label>Rest ms<input type=number id=gap value=320></label><label>Return ms<input type=number id=carriage value=1100></label></div>
 <div class=bar><select id=modifier aria-label="Modifier"><option value=0>Plain</option><option value=1>Shift</option><option value=2>Code</option></select><select id=single aria-label="Physical key"></select><button id=tap disabled>Tap once</button></div>
 <p>Special keys can change margins, erase existing marks or move paper.</p></details>
 </div>
-<div><div class=sheet><pre id=printview>Preview your page here.</pre></div>
-<p id=stats></p><div class=bar><button id=send disabled>Print this page</button><button id=stop>Stop</button><button class=alt id=exportJob>Save plan</button></div>
+<div><div class=sheet><div id=printview>Choose an image to see the typewriter proof.</div></div>
+<p id=stats></p><div class=bar><button id=send disabled>Print image</button><button id=stop>Stop</button><button class=alt id=saveProof disabled>Save PNG</button><button class=alt id=a4 disabled>A4 proof</button><button class=alt id=exportJob disabled>Save plan</button></div>
 <output id=sent role=status></output></div>
 </div></article>
 
@@ -65,18 +87,13 @@ label,details p,#stats{font-size:13px}details{padding:12px 0}summary{cursor:poin
 <div class=bar><button id=next>Learn next</button><label><input type=checkbox id=guide> Auto-advance</label><button class=alt id=cancel>Cancel</button><button class=alt id=forget>Forget selected</button><button class=alt id=trace>Raw scan CSV</button><button class=alt id=export>Save map</button><button class=alt id=pol>Active low</button></div>
 <div id=case><div id=keyboard></div></div>
 <p id=note role=status>Select a key to begin.</p>
-<article id=live><section><h2>Live transcript</h2><small id=recent></small></section>
-<details><summary>Detected keys</summary><textarea readonly id=events rows=5></textarea><button id=logsave>Save key log</button></details>
-<textarea id=paper rows=6 placeholder="Physical keystrokes will appear here."></textarea>
-<div class=bar><button id=save>Save text</button><button class=alt id=clear>Clear</button><small id=hint></small></div>
-<p>Text follows keys, not paper motion. Brackets mark commands and unknown contacts. Suggestions use words already in this page.</p></article>
-<small id=diag></small><article id=network><section><h2>Connect to Wi-Fi</h2><small id=netmode></small></section>
+<small id=recent></small> <small id=diag></small><article id=network><section><h2>Connect to Wi-Fi</h2><small id=netmode></small></section>
 <p>In SAFE on Carbon-AX15, enter your private 2.4 GHz network. Carbon will restart. Join the same network and open <b>http://carbon-ax15.local</b> or its router IP. Sign in as <b>carbon</b> with the device password from USB. Use trusted networks only.</p>
 <div class=bar><label>Network name<input id=ssid maxlength=32 autocomplete=off></label><label>Password<input id=pass type=password maxlength=63 autocomplete=new-password></label>
 <button id=join disabled>Connect &amp; restart</button><button class=alt id=direct disabled>Forget router</button></div><output id=netmsg></output></article></main>
 <script>
 const rows=__ROWS__,shifted=__SHIFT__,codes=__CODE__,keys=rows.flat(),$=id=>document.getElementById(id),caps=[];
-let s,seq=null,selected=-1,running=false,online=false,locked=false;
+let s={cells:keys.map(()=>255)},seq=null,selected=-1,running=false,online=false;
 const preview=location.protocol==='file:'||location.search==='?preview';
 const pair=c=>'P8.'+(1+Math.floor(c/9))+' × P9.'+(1+c%9);
 async function post(op,k=-1){
@@ -111,29 +128,10 @@ $('trace').onclick=async()=>{
  }catch(e){alert('Select SAFE, cancel learning and reconnect to the board.');}
 };
 $('export').onclick=()=>download('AX15-C7-map.json',JSON.stringify(Object.fromEntries(keys.map((k,i)=>[k,s.cells[i]===255?null:pair(s.cells[i])])),null,2));
-$('logsave').onclick=()=>download('AX15-events.txt',$('events').value);
-$('save').onclick=()=>download('Carbon.txt',$('paper').value);
-$('clear').onclick=()=>{$('paper').value='';$('events').value='';$('hint').textContent='';locked=false};
-function eventKey([cell,shift,code]){
- let i=s.cells.indexOf(cell),k=keys[i],paper=$('paper');
- $('recent').textContent=pair(cell)+' · '+(k||'unmapped');
- $('events').value+=pair(cell)+'  '+(shift?'Shift + ':'')+(code?'Code + ':'')+(k||'?')+'\n';
+function eventKey(cell){
+ const i=s.cells.indexOf(cell);
+ $('recent').textContent=pair(cell)+' · '+(keys[i]||'unmapped');
  if(i>=0){caps[i].classList.add('flash');setTimeout(()=>caps[i].classList.remove('flash'),220)}
- if(['Shift L','Shift R','Code'].includes(k))return;
- if(k==='Lock'){locked=true;return}
- if(shift)locked=false;
- if(!k)paper.value+='['+pair(cell)+']';
- else if(code)paper.value+='[Code '+(codes[k]||k)+']';
- else if(k==='Backspace'||k==='Correction')paper.value=Array.from(paper.value).slice(0,-1).join('');
- else if(k==='Space')paper.value+=' ';
- else if(k==='Return')paper.value+='\n';
- else if(k==='Tab')paper.value+='\t';
- else if(k.length===1)paper.value+=shift||locked?(shifted[k]||k.toUpperCase()):k;
- else paper.value+='['+k+']';
- paper.scrollTop=paper.scrollHeight;
- let words=paper.value.toLowerCase().match(/[a-zäöü]+/g)||[],p=words.pop()||'';
- let w=p.length>=2&&paper.value.toLowerCase().endsWith(p)&&words.reverse().find(w=>w.startsWith(p)&&w!==p);
- $('hint').textContent=w?'Suggestion · '+w:'';
 }
 function paint(){
  $('status').textContent=(s.safe?'SAFE':'ARM')+'   /   '+(s.ready?'Scanning':'Waiting for scan');
@@ -153,15 +151,16 @@ function paint(){
 }
 async function poll(){
  try{
- let old=s?.learn;let res=await fetch('/status?after='+(seq===null?4294967295:seq));s=await res.json();
- if(seq!==null&&(s.seq<seq||s.seq-seq>s.events.length))$('paper').value+='[capture gap]';
- seq=s.seq;online=true;paint();s.events.forEach(eventKey);
+ let old=s?.learn;let res=await fetch('/status');s=await res.json();
+ if(seq!==s.seq&&s.last!==255)eventKey(s.last);
+ seq=s.seq;online=true;paint();
  if(old>=0&&s.learn<0&&s.msg.startsWith('Saved ')&&$('guide').checked){
    setTimeout(()=>{if($('guide').checked&&s.learn<0&&online&&s.safe)learn(s.cells.indexOf(255))},450)
  }
  }catch{online=false;running=false;$('status').textContent='Disconnected';$('send').disabled=true}
  setTimeout(poll,160)
 }
+__ART__
 __STUDIO__
 initStudio();
 if(!preview)poll();else{s={safe:1,ready:0,enabled:0,learn:-1,samples:0,faults:0,cells:keys.map(()=>255),msg:'Offline layout preview · connect to Carbon-AX15 for learning'};paint();$('status').textContent='Preview'}

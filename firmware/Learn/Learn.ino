@@ -18,6 +18,12 @@
 #ifndef C7_CODE_BRANCH
 #define C7_CODE_BRANCH 0
 #endif
+#ifndef C7_HALF_TESTED
+#define C7_HALF_TESTED 0
+#endif
+#ifndef C7_SUB_TESTED
+#define C7_SUB_TESTED 0
+#endif
 #ifndef C7_LIFT_TESTED
 #define C7_LIFT_TESTED 0
 #endif
@@ -40,8 +46,7 @@ String password, token;
 bool safe();
 uint32_t revision=0, maxGap=0, captureStamp=0;
 bool hadSafe=false,armed=false;
-struct Event {int cell;bool shift,code;};
-Event history[128];
+uint8_t lastCell=none;
 uint32_t sequence=0, samples=0, faults=0, lastPrint=0;
 int learning=-1, candidate=-1;
 #include "CarbonWifi.h"
@@ -71,7 +76,6 @@ uint32_t readChain(){
   return raw;
 }
 bool safe(){return digitalRead(arm)==HIGH;}
-bool down(int k){return cells[k]<72 && mx.held[cells[k]];}
 void cancel(const String& msg){learning=candidate=-1;message=msg;}
 void capture(){
   uint32_t raw=readChain(),now=millis();
@@ -94,7 +98,7 @@ void capture(){
   previous=active;
   if((a&(a-1))||(b&(b-1))||(a&&b)){lastConflict=now;revision++;}
   if(e>=0 && mx.ready(now)){
-    history[sequence++%128]={e,down(K_SHIFT_L)||down(K_SHIFT_R),down(K_CODE)};
+    sequence++;lastCell=e;
   }
   if(learning<0)return;
   if(!safe()||!mx.ready(now)||now-started>15000){cancel("Stopped · check scan, SAFE and retry");return;}
@@ -128,27 +132,22 @@ void status(){
     uint32_t t=periods[j];periods[j]=periods[j-1];periods[j-1]=t;
   }
   String s=String("{\"router\":")+int(onRouter)+",\"armed\":"+int(armed)+",\"rev\":"+revision+
+   ",\"halfOK\":"+C7_HALF_TESTED+",\"subOK\":"+C7_SUB_TESTED+
    ",\"maxGap\":"+maxGap+",\"liftOK\":"+C7_LIFT_TESTED+",\"shiftBranch\":"+C7_SHIFT_BRANCH+",\"codeBranch\":"+C7_CODE_BRANCH+
    ",\"ready\":"+String(mx.ready(now))+",\"safe\":"+String(safe())+
    ",\"enabled\":"+String(C7_COMMISSIONED)+",\"positive\":"+String(positive)+
    ",\"samples\":"+String(samples)+",\"faults\":"+String(faults)+
    ",\"learn\":"+String(learning)+",\"seq\":"+String(sequence)+",\"msg\":\""+message+"\",\"cells\":[";
   for(int i=0;i<NKEYS;i++){if(i)s+=',';s+=String(cells[i]);}
-  s+="],\"events\":[";
-  uint32_t start=strtoul(http.arg("after").c_str(),nullptr,10);
-  if(start>sequence)start=sequence;
-  if(sequence-start>128)start=sequence-128;
-  for(uint32_t i=start;i<sequence;i++){
-    auto e=history[i%128];
-    if(i!=start)s+=',';
-    s+="["+String(e.cell)+","+String(e.shift)+","+String(e.code)+"]";
-  }
+  s+="],\"last\":"+String(lastCell);
   http.sendHeader("Cache-Control","no-store");
-  http.send(200,"application/json",s+"],\"p8\":"+String(na)+",\"p9\":"+String(nb)+",\"period\":"+String(n>=4?periods[n/2]:0)+"}");
+  http.send(200,"application/json",s+",\"p8\":"+String(na)+",\"p9\":"+String(nb)+",\"period\":"+String(n>=4?periods[n/2]:0)+"}");
 }
 bool sendOne(int k,int mod,uint32_t hold){
 #if C7_COMMISSIONED
   if(!armed||safe()||positive||learning>=0||cells[k]>=72||hold<45||hold>160)return false;
+  if(mod==2&&k==K_BACKSPACE&&!C7_HALF_TESTED)return false;
+  if(mod==2&&String(labels[k])=="9"&&!C7_SUB_TESTED)return false;
   if(mod==2&&k==K_CORRECTION&&!C7_LIFT_TESTED)return false;
   if((mod==1&&!C7_SHIFT_BRANCH)||(mod==2&&!C7_CODE_BRANCH))return false;
   int idx=mod==1?K_SHIFT_L:K_CODE;

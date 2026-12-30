@@ -1,6 +1,5 @@
 #pragma once
 #include <ESPmDNS.h>
-#include "PdfData.h"
 bool onRouter=false;
 bool authorized(){
   if(!onRouter || http.authenticate("carbon",password.c_str()))return true;
@@ -41,14 +40,6 @@ void configureNetwork(){
   http.send(200,"text/plain","Saved. Restarting.");
   delay(550);ESP.restart();
 }
-void asset(const unsigned char *data,size_t size){
-  if(!authorized())return;
-  http.sendHeader("Content-Encoding","gzip");
-  http.sendHeader("Cache-Control","private, max-age=86400");
-  http.send_P(200,"text/javascript",(const char*)data,size);
-}
 void networkRoutes(){
   http.on("/network",HTTP_POST,configureNetwork);
-  http.on("/vendor/pdf.mjs",HTTP_GET,[]{asset(pdfModule,sizeof pdfModule);});
-  http.on("/vendor/pdf.worker.mjs",HTTP_GET,[]{asset(pdfWorker,sizeof pdfWorker);});
 }

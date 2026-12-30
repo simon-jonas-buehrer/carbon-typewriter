@@ -1,10 +1,9 @@
-/templates/meret/prepared/
+/templates/meret/
 .DS_Store
 __pycache__/
 *.kicad_prl
 *-backups/
 /firmware/Learn/Local.h
-/firmware/Learn/PdfData.h
 /firmware/Learn/Keys.h
 /firmware/Learn/Page.h
 /firmware/Preview.html
