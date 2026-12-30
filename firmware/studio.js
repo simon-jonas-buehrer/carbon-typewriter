@@ -34,7 +34,7 @@ function settings(){
  return {keylimit:number('keylimit',0,500000),cols:number('columns',8,120),height:number('lines',1,90),
  pitch:number('pitch',10,12),contrast:number('contrast',30,240)/100,detail:number('detail',0,300)/100,
  gain:number('darkness',20,240)/100,budget:number('budget',0,86400),lift:$('lift').checked,shade:number('residue',5,80)/100,
- shift:$('shift').checked,stack:$('stack').checked,horizontal:$('horizontal').checked,vertical:$('vertical').checked,
+ symbols:$('symbols').checked,shift:$('shift').checked,stack:$('stack').checked,horizontal:$('horizontal').checked,vertical:$('vertical').checked,
  hold:number('hold',45,160),gap:number('gap',200,2500),carriage:number('carriage',500,5000)}
 }
 let plan=null,photo=null,version=0,timer=null;
@@ -129,13 +129,13 @@ async function setupWiFi(direct){
 function initStudio(){
  $('join').onclick=()=>setupWiFi(false);$('direct').onclick=()=>setupWiFi(true);
  $('file').onchange=loadFile;
- for(const id of ['keylimit','columns','lines','pitch','darkness','budget','contrast','detail','lift','residue','gap','hold','carriage','horizontal','vertical','stack','shift'])
+ for(const id of ['keylimit','columns','lines','pitch','darkness','budget','contrast','detail','lift','residue','gap','hold','carriage','horizontal','vertical','stack','shift','symbols'])
   $(id).oninput=()=>{if(!busy&&photo){invalidate();timer=setTimeout(renderPlan,230)}};
  $('preview').onclick=renderPlan;
  function preset(fine){
   if(busy)return;
   for(const id of ['horizontal','vertical','stack','shift'])$(id).checked=fine;
-  $('lift').checked=false;$('budget').value=fine?0:1200;
+  $('symbols').checked=false;$('lift').checked=false;$('budget').value=fine?0:1200;
   $('contrast').value=115;$('darkness').value=fine?115:100;$('detail').value=fine?95:65;
   renderPlan()
  }

@@ -11,6 +11,14 @@
 
 Studio compares the shape of each character with the image. It follows edges with angled or upright strokes, tries pairs of different characters in shadows and adjusts each layer for the surrounding ink. Identical settings give a stable pattern on the same device. Browser fonts can differ.
 
+### Layered symbols
+
+With Overstrike on, Studio compares pairs at matching or overlapping positions, including diagonal half steps. It fits two characters at a time and limits each position to two different marks. It skips dead accents and machine commands.
+
+- Test Code + W, U, X and V individually for `[`, `]`, `§` and `°` with normal advance. Only then select **Verified Code symbols**. Fine detail resets this option.
+- With lift enabled and no ink cap, Studio can lift a plain character before adding a different one at the same spot. Verify this sequence on scrap before printing. The planner keeps adjacent marks clear of correction tape.
+- To preview the full palette, select Fine detail first, then enable lift and Code symbols. Set residual ink to the measured value. These options are simulations until verified on your machine.
+
 ## Paper tests
 
 Use scrap paper and the original keys first. Test each motion individually at the planned pitch. Enable only the corresponding flag in Local.h after a pass, then [reflash and test](06-service.md) a tiny pattern. The [AX-15 manual](https://manualsplanet.com/manualPdf/brother-ax-15.pdf) describes the motions on pages 12, 13 and 18. Verify the legends on your keyboard.
@@ -21,7 +29,7 @@ Use scrap paper and the original keys first. Test each motion individually at th
 | C7_SUB_TESTED | Code + 9 lowers one character by 1/12 inch. The next character returns to the baseline with normal advance. |
 | C7_LIFT_TESTED | Type a letter, Backspace, Code + Correction, repeat the letter, then Space. Verify the carriage ends exactly one column past the original position. |
 
-Lift uses correction tape on isolated plain marks. If the mark disappears completely or the carriage moves differently, leave lift off. Estimate the visible residue from the test strip. At 12 pitch, the smallest planned steps are 1/24 inch across and 1/12 inch down.
+Lift uses correction tape on plain marks before any foreground overstrike. If the mark disappears completely or the carriage moves differently, leave lift off. Estimate the visible residue from the test strip. At 12 pitch, the smallest planned steps are 1/24 inch across and 1/12 inch down.
 
 ## Run a small test
 

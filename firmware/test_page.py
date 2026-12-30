@@ -86,3 +86,12 @@ for(const {x,y,c} of layers){
 check(layers.length>sites.size && new Set(layers.map(m=>m.c)).size>5,'shadow texture');
 """)
 print('Repeatable texture and complementary overstrikes passed')
+context.eval("""
+const symbols=wheel({...rich,symbols:true}).map(g=>g.c);
+for(const c of '[]§°')check(symbols.includes(c)&&glyph(c).mod===2,'Code symbol');
+check(!symbols.includes('^')&&!symbols.includes('¨'),'dead accents');
+const layered=compileMarks([{x:0,y:0,c:'/'},{x:0,y:0,c:'.',lift:true}],2,2);
+check(layered.actions.map(a=>a.mod+keys[a.k]).join(',')===
+'0.,0Backspace,2Correction,0.,0Space,0Backspace,17','lift before fresh slash');
+""")
+print('Code symbols, dead accent exclusion and lift-before-overstrike passed')

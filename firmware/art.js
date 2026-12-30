@@ -3,7 +3,7 @@ function compileMarks(marks,w,h){
  const actions=[],occupied=new Set();
  let row=0,x=0,lifts=0,overprints=0,half=0,lower=0;
  const key=(k,m=0)=>actions.push(stroke(k,m));
- marks.sort((a,b)=>(a.y>>1)-(b.y>>1)||a.x-b.x||a.y-b.y);
+ marks.sort((a,b)=>(a.y>>1)-(b.y>>1)||a.x-b.x||a.y-b.y||Number(!!b.lift)-Number(!!a.lift));
  for(const mark of marks){
   const {x:to,y,c,lift}=mark;
   if(!Number.isInteger(to)||!Number.isInteger(y)||to<0||to>2*w-2||y<0||y>2*h-2)
@@ -41,14 +41,16 @@ function makeCanvas(w,h){
 // Sample the same font as the proof. Cell-average density and local shape both matter.
 function wheel(o){
  const tile=makeCanvas(48,96),ctx=tile.getContext('2d',{willReadFrequently:true});
- const alphabet=".,-':;0123456789abcdefghijklmnopqrstuvwxyzäöü$"+
-  (o.shift?'ABCDEFGHIJKLMNOPQRSTUVWXYZ+"*%&/()=?_!':'');
+ // Exclude dead accents and machine commands. Code symbols require a verified wheel.
+ const alphabet=new Set(keys.filter(k=>k.length===1&&!['^','¨'].includes(k)));
+ if(o.shift)for(const k of [...alphabet])alphabet.add(shifted[k]||k.toUpperCase());
+ if(o.symbols)for(const c of '[]§°')alphabet.add(c);
  const stamps=[];
  let darkest=0;
  for(const c of alphabet){
   let k;
   try{k=glyph(c)}catch{continue}
-  if(k.mod===2||(!o.shift&&k.mod))continue;
+  if((k.mod===2&&!o.symbols)||(k.mod===1&&!o.shift))continue;
   ctx.clearRect(0,0,48,96);stamp(ctx,c,0,0,48,96);
   const rgba=ctx.getImageData(0,0,48,96).data,mask=new Float32Array(area);
   for(let y=0;y<96;y++)for(let x=0;x<48;x++)
@@ -235,6 +237,95 @@ function imagePlan(input,o){
   }
   m.c=best.c;slot.push(best);
   for(let j=0;j<area;j++)residual[start+addresses[j]]+=old.mask[j]-best.mask[j]
+ }
+ // Optimize two strikes together. Cache the overlap term for each relative
+ // position so thousands of pairs can share the same sampled typewheel.
+ if(o.stack){
+  const size=stamps.length+1,cache=new Map(),cells=new Map();
+  for(const m of marks){
+   const k=m.y*stride+m.x;
+   if(!cells.has(k))cells.set(k,[]);
+   cells.get(k).push(m)
+  }
+  function overlap(dx,dy){
+   const key=dy*5+dx;
+   if(cache.has(key))return cache.get(key);
+   const matrix=new Float32Array(size*size),indices=[];
+   for(let j=0;j<area;j++){
+    const u=j%SX-dx*SX/2,v=(j>>2)-dy*SY/2;
+    if(u>=0&&u<SX&&v>=0&&v<SY)indices.push([j,v*SX+u])
+   }
+   for(const a of stamps)for(const b of stamps){
+    let dot=0;
+    for(const [i,j] of indices)dot+=a.mask[i]*b.mask[j];
+    matrix[a.id*size+b.id]=2*(dot+indices.length*a.density*b.density)
+   }
+   cache.set(key,matrix);return matrix
+  }
+  const startOf=m=>m.y*SY/2*width+m.x*SX/2;
+  function adjust(m,sign){
+   const g=byChar.get(m.c),start=startOf(m);
+   for(let j=0;j<area;j++)residual[start+addresses[j]]+=sign*g.mask[j]
+  }
+  const left=new Float32Array(size),right=new Float32Array(size);
+  function scores(m,scale,out){
+   const start=startOf(m),edge=edgeBonus(start);
+   nearby(m.x,m.y);
+   let sum=0;
+   for(let j=0;j<area;j++){sample[j]=residual[start+addresses[j]];sum+=sample[j]}
+   for(const g of stamps){
+    let dot=sum*g.density;
+    for(let j=0;j<area;j++)dot+=sample[j]*g.mask[j];
+    out[g.id]=scale*(2*dot-scale*(g.norm+area*g.density*g.density)
+     + (edge.chars.includes(g.c)?edge.strength*3:0)-(.65+10*g.density)*neighbors[g.id])
+   }
+  }
+  const paired=new Set();
+  for(const a of marks){
+   if(a.lift||paired.has(a))continue;
+   const k=a.y*stride+a.x;
+   let b=cells.get(k).find(m=>m!==a),isolated=!b;
+   if(!b){
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     if(!(dx||dy)||a.x+dx<0||a.x+dx>=stride)continue;
+     const list=cells.get(k+dy*stride+dx);
+     if(!list)continue;
+     isolated=false;
+     if(list.length===1&&!paired.has(list[0])&&!list[0].lift)b=list[0]
+    }
+   }
+   // Only lift on clean paper. The fresh foreground is typed AFTER correction.
+   const wash=!b&&isolated&&o.lift&&!o.budget&&!(a.x%2||a.y%2);
+   if(!b&&!wash)continue;
+   const remove=m=>{
+    const slot=grid[m.y*stride+m.x];
+    slot.splice(slot.indexOf(byChar.get(m.c)),1);adjust(m,1)
+   };
+   remove(a);if(b)remove(b);
+   const scale=wash?o.shade:1;
+   scores(a,1,left);scores(b||a,scale,right);
+   const cross=overlap(b?b.x-a.x:0,b?b.y-a.y:0);
+   let best=-Infinity,first,second;
+   for(const g of stamps){
+    const offset=g.id*size;
+    for(const h of stamps){
+     if((wash&&h.mod)||g===h)continue;
+     const score=left[g.id]+right[h.id]-scale*cross[offset+h.id];
+     if(score>best){best=score;first=g;second=h}
+    }
+   }
+   if(wash){
+    const solo=Math.max(...left);
+    if(best>solo+1){
+     marks.push({x:a.x,y:a.y,c:second.c,lift:true,gain:best-solo});
+     a.c=first.c
+    }
+   }else{
+    a.c=first.c;b.c=second.c;paired.add(b);
+    grid[b.y*stride+b.x].push(second);adjust(b,-1)
+   }
+   paired.add(a);grid[k].push(byChar.get(a.c));adjust(a,-1)
+  }
  }
  if(o.budget&&marks.length>o.budget){
   // Distribute the remaining budget spatially with a deterministic weighted screen.
