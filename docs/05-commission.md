@@ -1,17 +1,17 @@
-# 05 · First boot and keyboard learning
+# First boot and keyboard learning
 
-[Build manual](../README.md) · [Power checks](04-power.md) · [Service](06-service.md) · [Studio](07-studio.md)
+[Build manual](../README.md) · 5 of 7 · [Next → Output](06-service.md)
 
 ## Start with the loose board
 
 1. Select **SAFE**. Unplug J7, J8 and J9. Connect only a USB-C data cable to your computer. Keep the board on an insulated surface.
-2. Install Python 3 and Arduino CLI. From the repository root run the following once. Skip the first command if the Espressif index is already configured.
+2. Install Python 3 and [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/). Use a POSIX shell such as Terminal on macOS. From the repository root run the following once. Skip the first command if the Espressif index is already configured.
 
 ```sh
 arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core update-index
 arduino-cli core install esp32:esp32@3.2.1
-cd hardware/ax15/C7-RC2
+cd firmware
 test ! -e Learn/Local.h && sh program.sh ports
 ```
 
@@ -39,7 +39,7 @@ Disconnect USB. Proceed only after [electrical qualification](04-power.md). Have
 
 ![Swiss AX-15 keyboard used for the 61 prompts](photos/keyboard.jpg)
 
-1. Observe an idle minute. Stop for rising sync faults, spurious contacts or absent scan. Compare raw CSV recordings at idle and holding Shift with `python3 analyze_scan.py idle.csv shift.csv` in the board directory. Recording interrupts normal events. Sample gaps can hide narrow pulses. Verify polarity against measured waveforms. Polarity changes are for reading on SAFE only.
+1. Observe an idle minute. Stop for rising sync faults, spurious contacts or absent scan. Compare raw CSV recordings at idle and holding Shift with `python3 analyze_scan.py idle.csv shift.csv` in the firmware directory. Recording interrupts normal events. Sample gaps can hide narrow pulses. Verify polarity against measured waveforms. Polarity changes are for reading on SAFE only.
 2. Select **Learn next** or a pictured key. Hold only the prompted key for about 0.2 seconds. Release fully and wait for Saved. A prompt expires after 15 seconds. Remap mistakes by selecting the key again. Test movement and correction keys with room for the carriage and paper to move.
 3. Work through all 61 positions including both Shifts, Code, Lock and Correction. Only the Shifts may share a cell. Green legends use existing keys. PITCH and LINE are mechanical. Never sweep the 72 possible contacts to discover functions.
 4. Export the map and save a copy beside your measurements. Reboot and confirm the mapping remains. Test each key twice in a different order. Compare the key log, transcript and paper, especially accented characters, Shift, Lock, Code and repeats. Record mismatches before attempting output.

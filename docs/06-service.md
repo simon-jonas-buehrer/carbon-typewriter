@@ -1,51 +1,42 @@
-# 06 · Service and controlled output tests
+[Build manual](../README.md) · 6 of 7 · [Next → Studio](07-studio.md)
 
-[Build manual](../README.md) · [First boot](05-commission.md) · [Studio](07-studio.md)
+# Test one key before printing
 
-**Hardware validation is pending.** The distributed firmware cannot drive contacts. Keep this version until a technician has verified the [electrical limits](04-power.md), the map, the lid interlock, stable startup and shutdown, and the physical SAFE gate. Confirm actual scan pulses with suitable instruments. Only a single active-low drive bank is supported for output.
+Stay on the default firmware for capture alone. For output, first verify the [electrical checks](04-power.md), saved map, interlock and SAFE switch. The firmware requires a measured **active-low** scan with one drive bank.
 
-## Enable in stages
+## Enable one plain key
 
-1. Save the map. Remove all three machine plugs before every USB session. In `hardware/ax15/C7-RC2/Learn/Local.h` define the following only after qualification. The example assumes **P9 drives**. Use 8 instead if P8 is the measured drive bank. Do not guess from the number of pins.
+1. Disconnect all three machine plugs. Create `firmware/Learn/Local.h` locally. Set the bank to **8** if P8 drives or **9** if P9 drives. Replace the placeholder before compiling.
 
 ```cpp
 #define C7_COMMISSIONED 1
-#define C7_SCAN_BANK 9
+#define C7_SCAN_BANK REPLACE_WITH_MEASURED_BANK
 #define C7_SHIFT_BRANCH 0
 #define C7_CODE_BRANCH 0
 #define C7_LIFT_TESTED 0
 ```
 
-2. Repeat the [USB flash procedure](05-commission.md) with Local.h present this time. Remove USB. Reconnect with power isolated. Use a technician-supervised setup with SAFE accessible and all hazardous parts guarded. Never reach into a running machine. Start in SAFE, open Studio, confirm scan and map, then select ARM. Re-select SAFE and ARM after reset or a fault.
-3. On scrap use **Tap once** with a learned plain letter. Expect exactly one mark and one advance. Inspect the measured closure and release. Wait eight seconds between jobs. Try Space, then Return with room to move. Stop for repeats, missed marks, drifting margins, hot components, resets or scan faults. Start with 85 ms hold, 320 ms rest and 1100 ms Return delay. Increase rest for slow mechanics. Shorten hold only after measuring repeats.
-4. Validate the stop path with a short string. SAFE must inhibit subsequent closures. Test distinct physical activity between strokes under supervision. Inspect the last mark before restarting. Never deliberately jam the carriage. No software can retract an action already accepted by the machine.
-5. For simultaneous modifiers, isolate power. Use the exported Shift L cell P8/P9 pair to branch those two existing wires to J8 positions 10 and 12 respectively. Repeat for Code on J9 positions 10 and 12. For example, a hypothetical Shift L result of P8.3 × P9.7 would put a branch of A3 in J8.10 and a branch of B7 in J8.12. Use your own result. Keep each branch separate, insulated and strain relieved. Leave position 11 empty. Check [Harness.csv](../hardware/ax15/C7-RC2/Harness.csv) and verify continuity to each mapped endpoint. Never short the two sides together. Enable only the corresponding verified branch flag, reflash and test one chord at a time.
-6. Test the [lift sequence](07-studio.md) by hand before considering the lift flag. Confirm the correction ribbon engages, the residual tone is useful and the next column is correct. After enabling, try one highlight on scrap. Keep the flag zero if any detail differs.
+2. Repeat the [USB flash](05-commission.md) with Local.h present. Remove USB. Reconnect only with power isolated. Arrange a guarded, technician-supervised test with SAFE accessible. Never reach inside a running machine.
+3. Load scrap paper, close the lid, confirm a stable scan in SAFE, then select ARM. In **Machine timing & single keys**, send a plain letter with **Tap once**. Start at 85 ms hold, 320 ms rest and 1100 ms Return delay. Expect one mark, one advance and a clean release. Wait eight seconds between jobs.
+4. Test Space and Return with room for movement. Check that SAFE stops the next action and a different manual key between strokes interrupts a short job. Stop for repeats, missed marks, heat, resets or faults.
+
+## Shift and Code
+
+These keys already use the keyboard matrix. The extra switches let Carbon hold one while pressing a second key. **Make the four splices in the harness. No more Brother joints.**
+
+With power removed and the harness disconnected, read the two pairs in your exported map. For each pair, P8.n means wire An and P9.m means wire Bm.
+
+| Learned key | Splice into its A wire | Splice into its B wire |
+|---|---|---|
+| Shift L | J8 pin 10 | J8 pin 12 |
+| Code | J9 pin 10 | J9 pin 12 |
+
+Keep each original conductor continuous. Never join A to B. Insulate each splice, add strain relief and check continuity. Keep both pin 11 wires and J8 pin 9 isolated. Enable the corresponding branch flags one at a time, reflash and test one chord. Leave lift disabled until the [manual tape test](07-studio.md) passes.
 
 ## Recovery
 
-| Symptom | Action |
-|---|---|
-| No USB port | Unplug the machine harnesses, use a data cable and repeat BOOT/RESET. |
-| Network lost | Check the router address, then reboot on SAFE and look for the setup network. |
-| Reader faults or extra letters | Stop, isolate, remove Carbon and establish that the original machine works. Check adjacent solder joints, pin order and wire strain. |
-| Job interrupted | Select SAFE. Check paper, margins and the last completed character. Prepare a new preview of only the remaining work. |
-| Revert to reading | Move Local.h outside Learn, reflash standalone and verify output stays disabled. |
+- **Unexpected action** — Select SAFE. Inspect the last mark. Re-arm through SAFE only after the cause is understood.
+- **Original keyboard fails** — Isolate power, disconnect Carbon and insulate loose plugs. Check the Brother joints for bridges.
+- **Return to capture** — Remove Local.h and reflash on USB alone.
 
-## Reproduce the software checks
-
-Run in the board folder with Python 3, uv, C++17 and the Arduino tools installed.
-
-```sh
-python3 keys.py
-c++ -std=c++17 test.cpp -o /tmp/carbon-read && /tmp/carbon-read
-c++ -std=c++17 test_stroke.cpp -o /tmp/carbon-write && /tmp/carbon-write
-uv run --python 3.12 --with quickjs python test_page.py
-sh test_firmware.sh
-shasum -a 256 -c SHA256SUMS
-python3 reorder/check.py
-```
-
-For an optional PDF smoke test use Node 22 with `@napi-rs/canvas` installed and run `node test_pdf.mjs`. This renders Fit.pdf and verifies the resulting image plan against an 80-mark cap.
-
-The simulated scans and two isolated firmware builds do not establish physical compatibility. See [board review](../hardware/ax15/C7-RC2/Review.md) before regenerating hardware. Preserve the original manufacturing files.
+[Next → Use Studio](07-studio.md)

@@ -1,41 +1,47 @@
-[Carbon](../README.md) / [Fit](02-fit.md) / 03 · Keyboard → [Power](04-power.md)
+[Build manual](../README.md) · 3 of 7 · [Next → Power](04-power.md)
 
-# Solder only on the Brother controller
+# Wire the keyboard
 
-**17 keyboard wires, two removable plugs.** The original ribbons stay connected in use. J7 remains disconnected for this entire chapter. Never solder with any power source attached. Unplug the mains cord and USB, have stored energy checked and work only on the removed, verified de-energized low-voltage controller. Leave the power supply to a technician. If the board differs from B482207-2, stop and trace it first.
+> [!WARNING]
+> Unplug mains and USB. Have the low-voltage controller isolated and verified de-energized. Work on the removed controller with **all Carbon plugs disconnected**. These photos show the B482207-2. Stop if your board differs.
 
-## 1 · Establish the viewing direction
+## Orient the board
 
-![Component side, P9 at upper left over the blue RA1 network, P8 at upper right over RA8](photos/controller.jpg)
+Keep the ribbon sockets at the top. On the [component side](photos/controller.jpg), P9 is left and P8 is right. Flip left to right to see the solder side below. Confirm pin 1 on each socket by continuity. The two plugs fit either header, so label them **J8** and **J9** first.
 
-With the black sockets at the **top** in this component-side photo, P9 is on the left and P8 on the right. The legends are upside down. Flip the board left-to-right, keeping the sockets at the top. The banks swap sides.
+![Solder side with P8 at upper left and P9 at upper right](photos/solder.jpg)
 
-![Solder side, eight joints near the upper left edge and nine near the upper right edge](photos/solder.jpg)
+## P8 → J8 · eight wires
 
-**[Open the numbered photo locator](points.html)** from a local copy. Choose P8 or P9 and toggle the markers. The left bank is above a nine-joint resistor network. The right bank is above a ten-joint network. Use only the outermost socket rows. Do not solder to the blue resistor packs, CPU legs, ribbon contacts or Carbon test holes.
+Read **left to right**. A1 goes to J8 pin 1, A2 to pin 2, through A8 to pin 8. Leave the lower row of nine resistor joints untouched.
 
-![Keyboard pin order and cable assignment diagram](wiring.svg)
+![Eight P8 socket joints individually circled and labeled A1 to A8](photos/P8.png)
 
-| Solder photo, left to right | First joint | Last joint | Carbon, USB at top |
+## P9 → J9 · nine wires
+
+B1 goes to J9 pin 1, through B9 to pin 9. Leave the lower row of ten resistor joints untouched.
+
+![Nine P9 socket joints individually circled and labeled B1 to B9](photos/P9.png)
+
+## Prepare the harness
+
+With Carbon component side up and USB at the top, J8 is upper left and J9 lower left. **Pin 1 is at the top of each plug.** On the loose, unpowered board, trace every lead to its matching A or B test hole with a meter. Mark both ends. Unplug before soldering.
+
+![Pin order on the Brother solder side and Carbon component side](wiring.svg)
+
+| Plug | Solder now | Keep long for later | Unused |
 |---|---|---|---|
-| Upper left, P8, eight joints | A1 | A8 | J8, upper left header, cavities 1–8 from top |
-| Upper right, P9, nine joints | B1 | B9 | J9, lower left header, cavities 1–9 from top |
+| J8 | 1–8 | 10 and 12 for Shift | 9 and 11 |
+| J9 | 1–9 | 10 and 12 for Code | 11 |
 
-A and B are harness labels. Confirm the presumed first and last socket contacts by continuity against the component-side legends. If a legend disagrees, stop and correct the worksheet. Carbon schematic nets P1–P17 are signals. **Brother P1 is a separate power connector.**
+Insulate every spare end separately. The [four modifier branches](06-service.md#shift-and-code) go inside the harness after mapping. They add no solder joints to the controller.
 
-## 2 · Make the two plugs
+## Solder and test
 
-1. Print or save a working copy of [commission.csv](commission.csv). Label both ends of the individual wires A1…A8 and B1…B9. Add different permanent bands to the two plugs. They fit each other's sockets.
-2. With the loose Carbon board unpowered, dry-fit a 12-pin PH plug into J8. Mark the cavity nearest the top edge with a dot. Do the same for J9. Looking into a loose plug from the opposite end reverses its apparent order.
-3. **Finished pigtails** can go directly to step 4 after individually insulating the spare ends. Keep J8.10, J8.12, J9.10 and J9.12 long for later mapping. For **empty housings**, remove the plugs. Insert each precrimped contact from the wire side so its locking feature catches in the housing window. It should click and withstand a gentle tug. Do not force a misaligned terminal. Leave J8 positions 9–12 and J9 positions 10–12 empty. Shift and Code can be learned through the normal matrix. Cavities 10 and 12 are future parallel branches for holding modifiers during output.
-4. Route and mark the free ends before cutting. Trim off any unused crimp, expose only about 1–2 mm of conductor and lightly tin. Keep insulation intact up to the joint. With the housing plugged into the **unpowered loose** Carbon, check continuity from each bare end to its matching A or B plated hole, labeled on the back. Unplug the harness from Carbon before soldering.
+1. Record adjacent-pad resistance before wiring on a copy of the [worksheet](commission.csv). Existing components can give a reading between pins.
+2. Anchor each bundle to a fixed support with a slack loop. Trim each lead, strip 1–2 mm and lightly tin it.
+3. Start at A1. Heat the wire and existing joint together with a clean fine chisel tip. Add just enough solder to wet both. Remove the tip and hold still. If it fails to wet promptly, stop and let it cool.
+4. Inspect for loose strands and bridges. Verify continuity to the correct plug cavity and compare adjacent readings with the baseline. Repeat one wire at a time through A8, then B1–B9.
+5. Secure the wires clear of moving parts and sharp edges. Reconnect the original keyboard ribbons. Keep all Carbon plugs isolated until the next checks pass.
 
-## 3 · Attach the leads
-
-1. Photograph the original routing and record adjacent-pad resistance before adding wires. Support the controller without loading the sockets. Protect nearby plastic. Ventilate the work area, wear eye protection and use electronics flux.
-2. Anchor each bundle to a stationary support near its destination, leaving a small slack loop. Place A1 against its existing solder fillet. Use a clean, tinned fine chisel tip to warm the fillet and wire together. Add only enough solder to wet both. Remove the tip and hold still until solid. Do not push wire through the hole or bend the connector pin.
-3. If solder will not wet promptly, stop, let it cool and address oxidation or tip contact. Repeated heating can lift the old copper. Inspect under magnification. No loose strands, exposed tails past the joint or bridges.
-4. Verify A1 end-to-end and compare the neighboring pads with the baseline. Finish A2–A8, then B1–B9, checking each as you go. Existing circuitry can give a resistance reading between pins. Investigate changes rather than relying on the continuity beeper alone.
-5. Route leads away from sharp edges, screw bosses and moving parts. Arrange strain relief so unplugging loads the housing, never the solder. Recheck with the board seated. Leave both plugs isolated from Carbon and protected against accidental contact until the [electrical checks](04-power.md) pass.
-
-**Recovery:** with power removed and the unit verified safe, unplug all three Carbon connectors and insulate each loose plug separately. A bridge on the Brother side still exists with Carbon removed. If the original keyboard fails, inspect and correct the taps before further use.
+[Next → Verify power and signals](04-power.md)

@@ -2,7 +2,7 @@
 from pathlib import Path
 import csv
 out=Path(__file__).resolve().parent
-pcb=out.parent/'hardware/ax15/C7-RC2'
+pcb=out.parent/'hardware'
 with (pcb/'Harness.csv').open() as f:
     harness={(p,int(n)):(net,dest) for p,n,net,dest,_ in list(csv.reader(f))[1:]}
 with (pcb/'connections.csv').open() as f:
@@ -44,11 +44,11 @@ for bank,k,count,y,c in [('A',8,8,0,'#8ff0d3'),('B',9,9,173,'#ffda85')]:
     t(724,234+y,bank+'1',15,c)
     t(724,234+y+10*(count-1),bank+str(count),15,c)
     t(837,257+y,f'1–{count} wired',17,'white')
-    t(837,285+y,f'{count+1}–12 empty',16,'white')
+    t(837,285+y,f'{count+1}–12 isolated',16,'white')
     t(56,301+y,'Leave the resistor row below untouched',16,'#c6d5d1')
 t(55,538,'Count each bank separately. Confirm pin 1 by continuity.',18,'white')
 t(837,542,'J7   •   keep unplugged',17,'#ffda85','middle',700)
-t(30,610,'Diagram only   /   Identify the actual joints in points.html before soldering.',18)
+t(30,610,'Match the circles in the P8 and P9 photographs before soldering.',18)
 (out/'wiring.svg').write_text('\n'.join(svg+['</g></svg>']))
 for n,net in enumerate(('RAW','GND','M5'),1):
     assert harness['J7',n][0]==net

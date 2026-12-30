@@ -3,8 +3,9 @@
 __pycache__/
 *.kicad_prl
 *-backups/
-/hardware/ax15/C7-RC2/Learn/Local.h
-/hardware/ax15/C7-RC2/Learn/PdfData.h
-/hardware/ax15/C7-RC2/commissioned/
-/hardware/ax15/C7-RC2/firmware/
-/hardware/ax15/C7-RC2/AX15-C7-RC2-REVIEW.zip
+/firmware/Learn/Local.h
+/firmware/Learn/PdfData.h
+/firmware/Learn/Keys.h
+/firmware/Learn/Page.h
+/firmware/Preview.html
+/firmware/build/

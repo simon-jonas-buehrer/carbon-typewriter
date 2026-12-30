@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@v5
       - run: |
-          cd hardware/ax15/C7-RC2
+          cd firmware
           python3 keys.py
           python3 pages.py "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@v4

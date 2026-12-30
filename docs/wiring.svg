@@ -45,7 +45,7 @@
 <text x="724" y="234" font-size="15" font-weight="400" text-anchor="start" fill="#8ff0d3">A1</text>
 <text x="724" y="304" font-size="15" font-weight="400" text-anchor="start" fill="#8ff0d3">A8</text>
 <text x="837" y="257" font-size="17" font-weight="400" text-anchor="start" fill="white">1–8 wired</text>
-<text x="837" y="285" font-size="16" font-weight="400" text-anchor="start" fill="white">9–12 empty</text>
+<text x="837" y="285" font-size="16" font-weight="400" text-anchor="start" fill="white">9–12 isolated</text>
 <text x="56" y="301" font-size="16" font-weight="400" text-anchor="start" fill="#c6d5d1">Leave the resistor row below untouched</text>
 <text x="56" y="371" font-size="20" font-weight="700" text-anchor="start" fill="#ffda85">P9   •   9 socket joints</text>
 <text x="610" y="371" font-size="14" font-weight="400" text-anchor="end" fill="#ffda85">LEFT TO RIGHT</text>
@@ -83,9 +83,9 @@
 <text x="724" y="407" font-size="15" font-weight="400" text-anchor="start" fill="#ffda85">B1</text>
 <text x="724" y="487" font-size="15" font-weight="400" text-anchor="start" fill="#ffda85">B9</text>
 <text x="837" y="430" font-size="17" font-weight="400" text-anchor="start" fill="white">1–9 wired</text>
-<text x="837" y="458" font-size="16" font-weight="400" text-anchor="start" fill="white">10–12 empty</text>
+<text x="837" y="458" font-size="16" font-weight="400" text-anchor="start" fill="white">10–12 isolated</text>
 <text x="56" y="474" font-size="16" font-weight="400" text-anchor="start" fill="#c6d5d1">Leave the resistor row below untouched</text>
 <text x="55" y="538" font-size="18" font-weight="400" text-anchor="start" fill="white">Count each bank separately. Confirm pin 1 by continuity.</text>
 <text x="837" y="542" font-size="17" font-weight="700" text-anchor="middle" fill="#ffda85">J7   •   keep unplugged</text>
-<text x="30" y="610" font-size="18" font-weight="400" text-anchor="start" fill="#163538">Diagram only   /   Identify the actual joints in points.html before soldering.</text>
+<text x="30" y="610" font-size="18" font-weight="400" text-anchor="start" fill="#163538">Match the circles in the P8 and P9 photographs before soldering.</text>
 </g></svg>
