@@ -1,0 +1,99 @@
+Ref,LCSC,SubmittedX,SubmittedY,SubmittedRotation,ApprovedTopView
+J8,C378994,5.200mm,50.000mm,270,open left
+J9,C378994,5.200mm,18.000mm,270,open left
+U7,C87239,35.000mm,55.000mm,270,pin 1 upper left
+C19,C14663,37.300mm,61.180mm,0,horizontal
+U8,C87239,35.000mm,21.000mm,270,pin 1 upper left
+C20,C14663,37.300mm,27.180mm,0,horizontal
+U9,C5998,35.000mm,38.000mm,270,pin 1 upper left
+C21,C14663,37.300mm,43.545mm,0,horizontal
+U1,C5947,48.000mm,35.000mm,270,pin 1 upper left
+C1,C14663,50.300mm,41.180mm,0,horizontal
+U2,C5947,48.000mm,19.000mm,270,pin 1 upper left
+C2,C14663,50.300mm,25.180mm,0,horizontal
+R1,C25804,41.000mm,46.000mm,0,horizontal
+R2,C25804,41.000mm,43.000mm,0,horizontal
+R3,C25804,41.000mm,40.000mm,0,horizontal
+R4,C25804,41.000mm,37.000mm,0,horizontal
+R5,C25804,41.000mm,34.000mm,0,horizontal
+Q1,C20917,55.000mm,30.000mm,270,drain up
+R6,C21190,55.000mm,33.000mm,0,horizontal
+R10,C25804,55.000mm,27.000mm,0,horizontal
+Q2,C20917,59.000mm,30.000mm,270,drain up
+R7,C21190,59.000mm,33.000mm,0,horizontal
+R11,C25804,59.000mm,27.000mm,0,horizontal
+Q3,C20917,63.000mm,30.000mm,270,drain up
+R8,C21190,63.000mm,33.000mm,0,horizontal
+R12,C25804,63.000mm,27.000mm,0,horizontal
+Q4,C20917,67.000mm,30.000mm,270,drain up
+R9,C21190,67.000mm,33.000mm,0,horizontal
+R13,C25804,67.000mm,27.000mm,0,horizontal
+R14,C25804,41.000mm,55.000mm,0,horizontal
+R15,C25804,41.000mm,53.000mm,0,horizontal
+R16,C25804,41.000mm,51.000mm,0,horizontal
+R17,C25804,41.000mm,22.000mm,0,horizontal
+R18,C25804,41.000mm,20.000mm,0,horizontal
+R19,C25804,41.000mm,18.000mm,0,horizontal
+J7,C265101,75.000mm,5.200mm,180,open down
+D1,C8678,74.000mm,16.000mm,0,cathode left
+U3,C2071056,73.000mm,24.000mm,270,pin 1 upper left
+C13,C14663,76.500mm,24.600mm,270,vertical
+C14,C13585,73.000mm,20.000mm,0,horizontal
+C15,C13585,78.000mm,20.000mm,0,horizontal
+C16,C13585,78.000mm,37.000mm,0,horizontal
+C17,C13585,73.000mm,37.000mm,0,horizontal
+C18,C13585,73.000mm,40.000mm,0,horizontal
+C22,C13585,78.000mm,40.000mm,0,horizontal
+L1,C132141,77.000mm,31.000mm,90,vertical
+U4,C2934560,50.500mm,62.900mm,0,antenna up 6 mm overhang
+R25,C25804,38.400mm,67.000mm,0,horizontal
+R26,C25804,34.000mm,66.000mm,0,horizontal
+R27,C25804,34.000mm,64.000mm,0,horizontal
+R28,C25804,62.600mm,65.900mm,180,horizontal
+R29,C25804,62.600mm,64.400mm,180,horizontal
+R30,C25804,62.600mm,56.900mm,180,horizontal
+C4,C15849,38.400mm,65.400mm,0,horizontal
+C5,C19702,38.400mm,68.700mm,0,horizontal
+C6,C14663,38.400mm,63.800mm,0,horizontal
+SW1,C318884,46.500mm,50.000mm,0,leads left and right
+SW2,C318884,55.000mm,50.000mm,0,leads left and right
+SW3,C2837066,58.000mm,41.500mm,0,slider horizontal
+J3,C165948,69.500mm,66.075mm,180,open up
+R31,C23186,72.000mm,59.000mm,0,horizontal
+R32,C23186,67.000mm,59.000mm,0,horizontal
+R33,C23345,62.600mm,62.500mm,0,horizontal
+R34,C23345,62.600mm,60.900mm,0,horizontal
+U6,C3235557,76.600mm,58.650mm,270,pin 1 upper left
+C11,C15849,74.300mm,58.400mm,90,vertical
+C12,C15849,79.700mm,58.800mm,0,horizontal
+U5,C15578,71.000mm,51.000mm,0,tab left
+C7,C19702,74.000mm,56.000mm,0,horizontal
+C8,C19702,65.000mm,53.000mm,180,horizontal
+C9,C19702,65.000mm,51.000mm,180,horizontal
+C10,C19702,65.000mm,49.000mm,180,horizontal
+U10,C273656,23.000mm,55.000mm,270,pin 1 upper left
+C23,C14663,25.250mm,61.200mm,0,horizontal
+U11,C273656,23.000mm,21.000mm,270,pin 1 upper left
+C24,C14663,25.250mm,27.200mm,0,horizontal
+U12,C273656,23.000mm,38.000mm,270,pin 1 upper left
+C25,C14663,25.250mm,44.200mm,0,horizontal
+R35,C25804,26.400mm,67.000mm,0,horizontal
+R36,C25804,26.400mm,65.000mm,0,horizontal
+R37,C21190,26.400mm,30.000mm,0,horizontal
+R38,C23178,11.800mm,60.000mm,0,horizontal
+R39,C23178,11.800mm,58.000mm,0,horizontal
+R40,C23178,11.800mm,56.000mm,0,horizontal
+R41,C23178,11.800mm,54.000mm,0,horizontal
+R42,C23178,11.800mm,52.000mm,0,horizontal
+R43,C23178,11.800mm,50.000mm,0,horizontal
+R44,C23178,11.800mm,48.000mm,0,horizontal
+R45,C23178,11.800mm,46.000mm,0,horizontal
+R46,C23178,11.800mm,28.000mm,0,horizontal
+R47,C23178,11.800mm,26.000mm,0,horizontal
+R48,C23178,11.800mm,24.000mm,0,horizontal
+R49,C23178,11.800mm,22.000mm,0,horizontal
+R50,C23178,11.800mm,20.000mm,0,horizontal
+R51,C23178,11.800mm,18.000mm,0,horizontal
+R52,C23178,11.800mm,16.000mm,0,horizontal
+R53,C23178,11.800mm,14.000mm,0,horizontal
+R54,C23178,11.800mm,12.000mm,0,horizontal

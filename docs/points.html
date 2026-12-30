@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbon • AX-15 solder locator</title>
+<style>
+*{box-sizing:border-box}body{background:#102025;color:#f6f5e9;font:17px/1.5 system-ui;margin:auto;padding:3vw;max-width:1250px}
+small,a{color:#86e3c7}h1{margin:.2em 0;font-size:clamp(24px,5vw,44px)}button{font:inherit;border:1px solid #65817d;border-radius:8px;background:transparent;color:inherit;padding:.4em .7em;cursor:pointer;margin:.2em}
+button[aria-pressed=true]{background:#9ef5d4;color:#102025}
+svg{width:100%;display:block;border-radius:12px;background:#091012;margin:1em 0}text{font-weight:700;text-anchor:middle;fill:white;stroke:#081515;stroke-width:5;paint-order:stroke}circle,path{fill:none;stroke-width:4}#detail{padding:12px;background:#24373b;border-left:5px solid #ffe492}label{display:inline-block;padding:.6em}
+</style>
+<small>CARBON &nbsp; / &nbsp; AX-15 &nbsp; / &nbsp; B482207-2</small>
+<h1>Find the keyboard joints</h1>
+<p>Unplug mains and USB. Verify de-energized before touching the board. These are the original solder-side photos. Verify contact 1 against the socket before soldering.</p>
+<nav></nav><label><input id="show" type="checkbox" checked> Show markers</label>
+<div id="detail"></div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original controller, solder side, with numbered connector contacts"><image id="photo"/><g id="marks"></g></svg>
+<a href="03-wiring.md">Wiring instructions</a> · <a href="04-power.md">Power checks</a>
+<script>
+const $=s=>document.querySelector(s)
+const a=[[515,605],[575,601],[636,599],[695,597],[756,594],[816,592],[876,588],[938,585]]
+const b=[[3197,508],[3260,506],[3322,504],[3385,504],[3447,503],[3508,501],[3570,500],[3634,499],[3697,498]]
+const views=[
+['Overview','0 0 4096 3072','Keep the long connector edge at the top. P8 is left of the slot. P9 is on the right. Select a bank to see each contact.'],
+['P8 · 8','362 385 744 408','A1–A8 → J8 cavities 1–8. Use the upper row of eight. The lower row of nine belongs to RA8.'],
+['P9 · 9','3050 300 810 411','B1–B9 → J9 cavities 1–9. Use the upper row of nine. Leave the RA1 row below it alone.'],
+['Q1 · verify only','344 490 395 366','Identification only. Trace Q1.3, Q1.2 and Q1.1 to their marked legs. Keep P1 and the large frame joint untouched. No power tap has been cleared.']]
+function bank(points,name,color){return points.map(([x,y],i)=>'<g stroke="'+color+'"><path d="M'+x+' '+(y-32)+'v-35"/><circle cx="'+x+'" cy="'+y+'" r="29"/><text font-size="26" x="'+x+'" y="'+(y-78)+'">'+name+(i+1)+'</text></g>').join('')}
+function render(i){
+ let [name,box,note]=views[i],power=i===3,svg=$('svg'),pic=$('#photo')
+ svg.setAttribute('viewBox',box);svg.style.aspectRatio=box.split(' ').slice(2).join('/')
+ pic.setAttribute('href',power?'photos/power.jpg':'photos/solder.jpg')
+ pic.setAttribute('width',power?780:4096);pic.setAttribute('height',power?1040:3072)
+ $('#detail').textContent=note
+ $('#marks').innerHTML=power?[650,677,704].map((y,j)=>'<g stroke="#ffe492"><circle cx="480" cy="'+y+'" r="12" style="stroke-width:2"/><path d="M467 '+y+'h-22" style="stroke-width:2"/><text font-size="15" x="402" y="'+(y+5)+'">Q1.'+(3-j)+' ?</text></g>').join('')+'<rect x="632" y="719" width="31" height="84" rx="10" fill="none" stroke="#ff817c" stroke-width="3"/><text font-size="14" x="600" y="818">P1 · avoid</text>':bank(a,'A','#7fffe2')+bank(b,'B','#ffe492')+(i===0?'<text font-size="95" x="720" y="385">P8</text><text font-size="95" x="3440" y="305">P9</text>':'')
+ document.querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-pressed',k===i))
+}
+views.forEach(([name],i)=>{let btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>render(i);$('nav').append(btn)})
+$('#show').onchange=e=>$('#marks').style.display=e.target.checked?'':'none'
+render(0)
+</script></html>

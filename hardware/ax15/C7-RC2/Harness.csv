@@ -1,0 +1,28 @@
+Plug,Cavity,Net,Termination pending measurements,Wire AWG
+J8,1,P1,P8.1,28
+J8,2,P2,P8.2,28
+J8,3,P3,P8.3,28
+J8,4,P4,P8.4,28
+J8,5,P5,P8.5,28
+J8,6,P6,P8.6,28
+J8,7,P7,P8.7,28
+J8,8,P8,P8.8,28
+J8,9,,Empty,
+J8,10,SHIFT1,Branch to verified SHIFT1 line,28
+J8,11,,Empty,
+J8,12,SHIFT2,Branch to verified SHIFT2 line,28
+J9,1,P9,P9.1,28
+J9,2,P10,P9.2,28
+J9,3,P11,P9.3,28
+J9,4,P12,P9.4,28
+J9,5,P13,P9.5,28
+J9,6,P14,P9.6,28
+J9,7,P15,P9.7,28
+J9,8,P16,P9.8,28
+J9,9,P17,P9.9,28
+J9,10,CODE1,Branch to verified CODE1 line,28
+J9,11,,Empty,
+J9,12,CODE2,Branch to verified CODE2 line,28
+J7,1,RAW,Fused verified 8 V,24
+J7,2,GND,Verified common,24
+J7,3,M5,Verified machine regulated 5 V,24

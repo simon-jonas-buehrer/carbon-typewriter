@@ -1,0 +1,5 @@
+72 named nets match; 370 plated holes/slots linked
+392 paste centers over exposed copper
+392 complete stencil apertures on copper and mask openings, min via bore gap 0.2128 mm
+Minimum island gap 0.2 mm
+Minimum island gap 0.15 mm
